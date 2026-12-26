@@ -44,7 +44,7 @@ CXXFLAGS    := $(CFLAGS) -isystem $(TOOLCHAIN)/$(INCLUDEDIR)/c++/v1
 LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x -e _init --eh-frame-hdr -L$(TOOLCHAIN)/lib -L$(GH_SDK) $(LIBS) 
 
 # Create the intermediate directory incase it doesn't already exist.
-_unused     := $(shell mkdir -p $(INTDIR))
+_unused     := $(shell mkdir -p $(INTDIR)/renderer)
 
 # Check for linux vs macOS and account for clang/ld path
 UNAME_S     := $(shell uname -s)
