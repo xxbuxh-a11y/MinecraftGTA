@@ -18,12 +18,12 @@ static volatile int g_minecraft_mode = 0;
 static volatile int g_inventory_open = 0;
 
 static OrbisPthread g_input_thread;
+static int g_input_thread_created = 0;
 
 static void *MinecraftInputThread(void *args)
 {
     int32_t userID = 0;
     int32_t padHandle = -1;
-    int ownsHandle = 0;
 
     OrbisUserServiceInitializeParams userParams;
     userParams.priority = ORBIS_KERNEL_PRIO_FIFO_LOWEST;
@@ -38,26 +38,20 @@ static void *MinecraftInputThread(void *args)
         return NULL;
     }
 
-    result = scePadInit();
+    while (g_input_running && padHandle < 0) {
+        padHandle = scePadGetHandle(userID, 0, 0);
 
-    if (result < 0) {
-        final_printf("[MinecraftGTA] Pad init failed: 0x%08X\n", result);
-        g_input_running = 0;
+        if (padHandle < 0) {
+            sceKernelUsleep(500000);
+        }
+    }
+
+    if (!g_input_running) {
         return NULL;
     }
 
-    padHandle = scePadOpen(userID, 0, 0, NULL);
-
-    if (padHandle == ORBIS_PAD_ERROR_ALREADY_OPENED) {
-        padHandle = scePadGetHandle(userID, 0, 0);
-        ownsHandle = 0;
-    } else if (padHandle >= 0) {
-        ownsHandle = 1;
-    }
-
     if (padHandle < 0) {
-        final_printf("[MinecraftGTA] Pad open failed: 0x%08X\n", padHandle);
-        g_input_running = 0;
+        final_printf("[MinecraftGTA] Existing controller handle unavailable: 0x%08X\n", padHandle);
         return NULL;
     }
 
@@ -110,10 +104,6 @@ static void *MinecraftInputThread(void *args)
         sceKernelUsleep(16000);
     }
 
-    if (ownsHandle) {
-        scePadClose(padHandle);
-    }
-
     final_printf("[MinecraftGTA] Controller listener stopped.\n");
     return NULL;
 }
@@ -134,7 +124,9 @@ int32_t attr_public plugin_load(int32_t argc, const char *argv[])
         "MinecraftGTA_Input"
     );
 
-    if (result != 0) {
+    if (result == 0) {
+        g_input_thread_created = 1;
+    } else {
         g_input_running = 0;
         final_printf("[MinecraftGTA] Thread creation failed: 0x%08X\n", result);
     }
@@ -146,7 +138,10 @@ int32_t attr_public plugin_unload(int32_t argc, const char *argv[])
 {
     g_input_running = 0;
 
-    scePthreadJoin(g_input_thread, NULL);
+    if (g_input_thread_created) {
+        scePthreadJoin(g_input_thread, NULL);
+        g_input_thread_created = 0;
+    }
 
     g_minecraft_mode = 0;
     g_inventory_open = 0;
