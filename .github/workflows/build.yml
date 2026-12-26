@@ -36,6 +36,15 @@ jobs:
           mkdir -p OpenOrbis
           tar -xzf toolchain.tar.gz -C OpenOrbis
 
+      - name: Verify OpenOrbis headers
+        run: |
+          echo "TOOLCHAIN PATH: $OO_PS4_TOOLCHAIN"
+          ls -la "$OO_PS4_TOOLCHAIN"
+          echo "Searching for libkernel.h..."
+          find "$GITHUB_WORKSPACE/OpenOrbis" -name libkernel.h -print
+          echo "Checking expected header..."
+          test -f "$OO_PS4_TOOLCHAIN/include/orbis/libkernel.h"
+
       - name: Build GoldHEN SDK
         run: |
           export CPATH="/usr/include/x86_64-linux-gnu:$CPATH"
