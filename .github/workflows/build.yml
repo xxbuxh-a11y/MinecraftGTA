@@ -59,6 +59,15 @@ jobs:
           echo "Checking expected header..."
           test -f "$OO_PS4_TOOLCHAIN/include/orbis/libkernel.h"
 
+      - name: Verify controller SDK
+        run: |
+          echo "===== CONTROLLER HEADERS ====="
+          find "$GITHUB_WORKSPACE/OpenOrbis" -type f \( -name 'Pad.h' -o -name 'UserService.h' \)
+          echo "===== PAD LIBRARIES ====="
+          find "$GITHUB_WORKSPACE/OpenOrbis" -type f -iname '*ScePad*'
+          echo "===== USER SERVICE LIBRARIES ====="
+          find "$GITHUB_WORKSPACE/OpenOrbis" -type f -iname '*SceUserService*'
+
       - name: Build GoldHEN SDK
         run: |
           make -C sdk
