@@ -3,6 +3,7 @@
 #define STBI_NO_STDIO
 #define STBI_NO_STDIO
 #define STB_IMAGE_IMPLEMENTATION
+#define assert(expression) ((void)0)
 
 #include "stb_image.h"
 #include "minecraft_hud_asset.h"
