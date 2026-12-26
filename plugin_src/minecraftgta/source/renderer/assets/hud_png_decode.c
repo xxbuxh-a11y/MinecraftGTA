@@ -1,9 +1,12 @@
-#define STBI_NO_FAILURE_STRINGS
+#include <assert.h>
+
+#undef assert
+#define assert(expression) ((void)0)
+
 #define STBI_ONLY_PNG
 #define STBI_NO_STDIO
-#define STBI_NO_STDIO
+#define STBI_NO_FAILURE_STRINGS
 #define STB_IMAGE_IMPLEMENTATION
-#define assert(expression) ((void)0)
 
 #include "stb_image.h"
 #include "minecraft_hud_asset.h"
@@ -29,14 +32,13 @@ int MinecraftHUD_DecodeEmbeddedPNG(
 
     int w = 0;
     int h = 0;
-    int channels = 0;
 
     unsigned char *decoded = stbi_load_from_memory(
         minecraft_hud_png,
         (int)minecraft_hud_png_size,
         &w,
         &h,
-        &channels,
+        0,
         4
     );
 
