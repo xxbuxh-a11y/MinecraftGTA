@@ -1,0 +1,52 @@
+name: MinecraftGTA PS4 PRX Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout MinecraftGTA
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm make curl
+
+      - name: Set toolchain path
+        run: |
+          echo "OO_PS4_TOOLCHAIN=$GITHUB_WORKSPACE/OpenOrbis/PS4Toolchain" >> "$GITHUB_ENV"
+          echo "GOLDHEN_SDK=$GITHUB_WORKSPACE/sdk" >> "$GITHUB_ENV"
+
+      - name: Download OpenOrbis Toolchain
+        run: |
+          curl -fL https://github.com/illusion0001/OpenOrbis-PS4-Toolchain/releases/latest/download/toolchain.tar.gz \
+            -o toolchain.tar.gz
+          mkdir -p OpenOrbis
+          tar -xzf toolchain.tar.gz -C OpenOrbis
+
+      - name: Build GoldHEN SDK
+        run: make -C sdk
+
+      - name: Build MinecraftGTA PRX
+        run: make -C plugin_src/minecraftgta
+
+      - name: Upload PRX
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinecraftGTA-PS4-PRX
+          path: bin/plugins/prx_final/minecraftgta.prx
+          if-no-files-found: error
