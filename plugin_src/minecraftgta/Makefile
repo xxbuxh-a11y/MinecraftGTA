@@ -32,7 +32,7 @@ INCLUDEDIR    := ../$(shell basename $(CURDIR))/include
 COMMON_DIR    := ../../common
 
 # Define objects to build
-CFILES      := $(wildcard $(PROJDIR)/*.c)
+CFILES      := $(wildcard $(PROJDIR)/*.c) $(wildcard $(PROJDIR)/renderer/*.c)
 CPPFILES    := $(wildcard $(PROJDIR)/*.cpp)
 COMMONFILES := $(wildcard $(COMMONDIR)/*.cpp)
 OBJS        := $(patsubst $(PROJDIR)/%.c, $(INTDIR)/%.o, $(CFILES)) $(patsubst $(PROJDIR)/%.cpp, $(INTDIR)/%.o, $(CPPFILES)) $(patsubst $(COMMONDIR)/%.cpp, $(INTDIR)/%.o, $(COMMONFILES))

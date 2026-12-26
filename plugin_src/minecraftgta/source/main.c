@@ -7,6 +7,7 @@
 #include <orbis/libkernel.h>
 
 #include "plugin_common.h"
+#include "renderer/hud_renderer.h"
 
 attr_public const char *g_pluginName = "MinecraftGTA";
 attr_public const char *g_pluginDesc = "Minecraft-style GTA V Survival";
@@ -77,6 +78,7 @@ static void *MinecraftInputThread(void *args)
 
             if (modeCombo && !previousModeCombo) {
                 g_minecraft_mode = !g_minecraft_mode;
+                MinecraftHUD_SetVisible(g_minecraft_mode);
 
                 if (g_minecraft_mode) {
                     g_inventory_open = 0;
@@ -113,6 +115,7 @@ int32_t attr_public plugin_load(int32_t argc, const char *argv[])
     final_printf("[MinecraftGTA] Plugin Started.\n");
 
     NotifyStatic(TEX_ICON_SYSTEM, "MinecraftGTA loaded successfully!");
+    MinecraftHUD_Initialize();
 
     g_input_running = 1;
 
@@ -145,6 +148,7 @@ int32_t attr_public plugin_unload(int32_t argc, const char *argv[])
 
     g_minecraft_mode = 0;
     g_inventory_open = 0;
+    MinecraftHUD_Shutdown();
 
     final_printf("[MinecraftGTA] Plugin Unloaded.\n");
     return 0;
