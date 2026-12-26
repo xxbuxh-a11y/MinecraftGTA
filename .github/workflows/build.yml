@@ -61,7 +61,6 @@ jobs:
 
       - name: Build GoldHEN SDK
         run: |
-          export CPATH="/usr/include/x86_64-linux-gnu:$CPATH"
           make -C sdk
 
       - name: Build MinecraftGTA PRX
