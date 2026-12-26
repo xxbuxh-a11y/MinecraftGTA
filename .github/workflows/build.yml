@@ -35,6 +35,20 @@ jobs:
           curl -fL https://github.com/illusion0001/OpenOrbis-PS4-Toolchain/releases/latest/download/toolchain.tar.gz -o toolchain.tar.gz
           mkdir -p OpenOrbis
           tar -xzf toolchain.tar.gz -C OpenOrbis
+          echo "Extracted directories:"
+          find OpenOrbis -maxdepth 3 -type d
+
+      - name: Locate OpenOrbis Toolchain
+        run: |
+          TOOLCHAIN_PATH="$(find "$GITHUB_WORKSPACE/OpenOrbis" -type f -path '*/include/orbis/libkernel.h' -print -quit)"
+          if [ -z "$TOOLCHAIN_PATH" ]; then
+            echo "ERROR: libkernel.h was not found in the extracted archive."
+            find "$GITHUB_WORKSPACE/OpenOrbis" -maxdepth 5 -type f | head -100
+            exit 1
+          fi
+          TOOLCHAIN_ROOT="${TOOLCHAIN_PATH%/include/orbis/libkernel.h}"
+          echo "OO_PS4_TOOLCHAIN=$TOOLCHAIN_ROOT" >> "$GITHUB_ENV"
+          echo "Found toolchain: $TOOLCHAIN_ROOT"
 
       - name: Verify OpenOrbis headers
         run: |
