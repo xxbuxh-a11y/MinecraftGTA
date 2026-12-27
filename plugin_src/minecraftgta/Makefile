@@ -32,7 +32,7 @@ INCLUDEDIR    := ../$(shell basename $(CURDIR))/include
 COMMON_DIR    := ../../common
 
 # Define objects to build
-CFILES      := $(wildcard $(PROJDIR)/*.c)
+CFILES      := $(wildcard $(PROJDIR)/*.c) $(wildcard $(PROJDIR)/renderer/*.c) $(wildcard $(PROJDIR)/renderer/backend/*.c) $(wildcard $(PROJDIR)/renderer/assets/*.c)
 CPPFILES    := $(wildcard $(PROJDIR)/*.cpp)
 COMMONFILES := $(wildcard $(COMMONDIR)/*.cpp)
 OBJS        := $(patsubst $(PROJDIR)/%.c, $(INTDIR)/%.o, $(CFILES)) $(patsubst $(PROJDIR)/%.cpp, $(INTDIR)/%.o, $(CPPFILES)) $(patsubst $(COMMONDIR)/%.cpp, $(INTDIR)/%.o, $(COMMONFILES))
@@ -44,7 +44,7 @@ CXXFLAGS    := $(CFLAGS) -isystem $(TOOLCHAIN)/$(INCLUDEDIR)/c++/v1
 LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x -e _init --eh-frame-hdr -L$(TOOLCHAIN)/lib -L$(GH_SDK) $(LIBS) 
 
 # Create the intermediate directory incase it doesn't already exist.
-_unused     := $(shell mkdir -p $(INTDIR))
+_unused     := $(shell mkdir -p $(INTDIR)/renderer/backend $(INTDIR)/renderer/assets)
 
 # Check for linux vs macOS and account for clang/ld path
 UNAME_S     := $(shell uname -s)
@@ -63,7 +63,7 @@ ifeq ($(UNAME_S),Darwin)
 endif
 
 $(TARGET): $(INTDIR) $(OBJS)
-	$(LD) $(GH_SDK)/build/crtprx.o $(INTDIR)/*.o -o $(TARGET_ELF).elf $(LDFLAGS)
+	$(LD) $(GH_SDK)/build/crtprx.o $(INTDIR)/*.o $(INTDIR)/renderer/*.o $(INTDIR)/renderer/backend/*.o $(INTDIR)/renderer/assets/*.o -o $(TARGET_ELF).elf $(LDFLAGS)
 	$(TOOLCHAIN)/bin/$(CDIR)/create-fself -in=$(TARGET_ELF).elf -out=$(TARGET_ELF).oelf --lib=$(TARGET).prx --paid 0x3800000000000011
 
 $(TARGETSTUB): $(INTDIR) $(STUBOBJS)

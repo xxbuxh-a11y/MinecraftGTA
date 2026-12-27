@@ -2,9 +2,9 @@ name: MinecraftGTA PS4 PRX Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, hud-renderer-integration]
   pull_request:
-    branches: [main]
+    branches: [main, hud-renderer-integration]
   workflow_dispatch:
 
 permissions:

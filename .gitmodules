@@ -1,3 +1,6 @@
 [submodule "sdk"]
 	path = sdk
 	url = https://github.com/GoldHEN/GoldHEN_Plugins_SDK.git
+[submodule "reference/opengnm-stack"]
+	path = reference/opengnm-stack
+	url = https://github.com/PS4-OpenGNM/opengnm-stack.git
